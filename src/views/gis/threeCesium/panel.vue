@@ -18,7 +18,9 @@
 
 <script lang="ts" setup>
 import { ref, onMounted ,defineProps} from 'vue';
-import {drawPoint,drawLine} from "@/gisCommon/cesiumUtils/draw";
+import {drawPoint,drawLine, drawPolygon} from "@/gisCommon/cesiumUtils/draw";
+import {ganerateRandomPoint} from "@/gisCommon/cesiumUtils/randomPoint";
+import {loadGeoJson, loadGlbData,loadKmlData,loadTilesetData} from "@/gisCommon/cesiumUtils/loadDataSource";
  interface Action {
   label: string;
   handler: () => void;
@@ -52,13 +54,13 @@ const actionGroups= ref<ActionGroup[]|null>([
       {
         label: '面积',
         handler: () => {
-          console.log('操作2');
+          drawPolygon()
         },
       },
       {
         label: '生成节点',
         handler: () => {
-          console.log('操作2');
+        ganerateRandomPoint()
         },
       },
       {
@@ -76,19 +78,25 @@ const actionGroups= ref<ActionGroup[]|null>([
        {
         label: '加载GEOJSON',
         handler: () => {
-          console.log('操作2');
+          loadGeoJson()
         },
       },
        {
-        label: '加载Tileset',
+        label: '加载CZML',
         handler: () => {
-          console.log('操作2');
+        loadGlbData()
         },
       },
       {
-        label: '加载地形',
+        label: '加载KML',
         handler: () => {
-          console.log('操作2');
+        loadKmlData()
+        },
+      },
+      {
+        label: '加载Tileset',
+        handler: () => {
+         loadTilesetData()
         },
       },
       {

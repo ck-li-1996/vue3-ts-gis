@@ -1,7 +1,6 @@
 import Cesium from '@g/cesiumUtils'
 import { getInstanceViewer } from '@g/cesiumUtils/initCesium'
-import type { Cartesian3, ScreenSpaceEventHandler, Viewer } from 'cesium'
-import { distance } from 'ol/coordinate'
+import { type Cartesian3, type ScreenSpaceEventHandler, type Viewer } from 'cesium'
 let pointEntity = []
 let viewer: Viewer
 let drawEventHander: ScreenSpaceEventHandler
@@ -10,7 +9,27 @@ let drawEventHander: ScreenSpaceEventHandler
 const initControl = () => {
   if (!viewer) viewer = getInstanceViewer()
   if (!drawEventHander) drawEventHander = new Cesium.ScreenSpaceEventHandler(viewer!.scene.canvas);
+  drawEventHander.setInputAction((movement: any): void => {
+    drawEventHander.removeInputAction(Cesium.ScreenSpaceEventType.RIGHT_CLICK)
+    drawEventHander.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_CLICK)
+
+  }, Cesium.ScreenSpaceEventType.RIGHT_CLICK)
 }
+const distanceDisplayCondition = new Cesium.DistanceDisplayCondition(10, 1000000)
+const translucencyByDistance = new Cesium.NearFarScalar(
+  5000,
+  1.0, // 5000米时完全不透明
+  20000,
+  0.2 // 20000米时20%透明度
+)
+const scaleByDistance = new Cesium.NearFarScalar(
+  10000, // 相机距离10000米时
+  2.0, // 缩放至2倍大小
+  50000, // 相机距离50000米时
+  0.5 // 缩放至0.5倍大小
+)
+let points: Cartesian3[] = []
+
 const ininPoint = async (position: Cartesian3) => {
   const config = {
     position: position,
@@ -22,19 +41,9 @@ const ininPoint = async (position: Cartesian3) => {
       outlineColor: Cesium.Color.BLUE,
       outlineWidth: 3, // 轮廓宽度3像素
       heightReference: Cesium.HeightReference.CLAMP_TO_GROUND, // 贴地显示
-      distanceDisplayCondition: new Cesium.DistanceDisplayCondition(10, 1000000),
-      translucencyByDistance: new Cesium.NearFarScalar(
-        5000,
-        1.0, // 5000米时完全不透明
-        20000,
-        0.2 // 20000米时20%透明度
-      ),
-      scaleByDistance: new Cesium.NearFarScalar(
-        10000, // 相机距离10000米时
-        2.0, // 缩放至2倍大小
-        50000, // 相机距离50000米时
-        0.5 // 缩放至0.5倍大小
-      )
+      distanceDisplayCondition,
+      translucencyByDistance,
+      scaleByDistance
     }
   }
   const pointEntity = await viewer.entities.add(config)
@@ -58,6 +67,7 @@ const initLine = (positions: Cartesian3[]) => {
     polyline: {
       positions,
       width: 1,
+      clampToGround: true,
       material: new Cesium.PolylineDashMaterialProperty({
         dashLength: 5,
         color: Cesium.Color.GOLD
@@ -69,6 +79,22 @@ const initLine = (positions: Cartesian3[]) => {
     }
   }
   viewer!.entities.add(defaultConf)
+}
+const initPolygon = (positions: Cartesian3[]) => {
+  const defaultConf = {
+    polygon: {
+      hierarchy: positions,
+      material: Cesium.Color.RED.withAlpha(0.5),
+      outline: true,
+      outlineColor: Cesium.Color.WHITE,
+      outlineWidth: 2,
+      HeightReference: Cesium.HeightReference.CLAMP_TO_GROUND
+      // height: 100, // 从100米高度开始
+      // extrudedHeight: 300, // 拉伸至300米高度
+    }
+  }
+  viewer!.entities.add(defaultConf)
+
 }
 
 export const drawPoint = () => {
@@ -83,13 +109,24 @@ export const drawPoint = () => {
 }
 export const drawLine = () => {
   initControl()
-  const points: Cartesian3[] = []
+  points = []
   drawEventHander.setInputAction((movement: any): void => {
     const p = viewer.scene.pickPosition(movement.position);
     if (!p) return;
     ininPoint(p)
     points.push(p)
     initLine(points)
+  }, Cesium.ScreenSpaceEventType.LEFT_CLICK)
+
+}
+export const drawPolygon = () => {
+  initControl()
+  points = []
+  drawEventHander.setInputAction((movement: any): void => {
+    const p = viewer.scene.pickPosition(movement.position);
+    if (!p) return;
+    points.push(p)
+    initPolygon(points)
   }, Cesium.ScreenSpaceEventType.LEFT_CLICK)
 
 }

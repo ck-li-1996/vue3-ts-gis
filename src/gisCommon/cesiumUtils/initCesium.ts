@@ -22,12 +22,12 @@ let instanceViewer: Cesium.Viewer
 // const { setCesiumViewer } = useCesiumStore()// const extendConf = {}
 const initCesium = (containerName: any, extendConf: object = {}) => {
   // DEFAULT_VIEW in China
-  Cesium.Camera.DEFAULT_VIEW_RECTANGLE = Cesium.Rectangle.fromDegrees(80, 22, 130, 50)
+  Cesium.Camera.DEFAULT_VIEW_RECTANGLE = Cesium.Rectangle.fromDegrees(80, 22, 130)
   Cesium.Ion.defaultAccessToken = accessToken
 
   // load terrain from Cesium IonResource site, also load your own terrain optionally
 
-  const viewer = markRaw(new Cesium.Viewer(containerName, { ...baseConf, ...extendConf }))
+  const viewer = new Cesium.Viewer(containerName, { ...baseConf, ...extendConf })
   instanceViewer = viewer
   const tdtLayer = createTDTMapTileServer(TDT_MAP_TILE_SERVER, { layer: '' }, undefined, '天地图全球影像服务')
   const tdtLaberLayer = createTDTMapTileServer(TDT_MAP_TILE_SERVER_LABEL, undefined, '天地图全球影像标注')
